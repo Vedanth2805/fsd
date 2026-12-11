@@ -131,7 +131,7 @@ export default function App() {
             </Routes>
           </main>
           <footer className="footer">
-            QueueLess — Smart Queue and Appointment Management System (Academic FSD Prototype)
+            QueueLess · Digital service queues
           </footer>
         </div>
       </BrowserRouter>

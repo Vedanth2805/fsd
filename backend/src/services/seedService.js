@@ -178,10 +178,9 @@ async function seedDemoData() {
       user: visitor2._id,
       department: genDept._id,
       serviceDate,
-      status: TOKEN_STATUS.SERVING,
+      // Two waiting tokens make the visitor's queue position and live estimate easy to demonstrate.
+      status: TOKEN_STATUS.WAITING,
       isActive: true,
-      calledAt: new Date(now - 3 * 60000),
-      lastActionBy: staffGen._id,
     },
     {
       tokenNumber: 'GEN-005',

@@ -19,87 +19,65 @@ export default function LandingPage() {
   return (
     <div>
       <section className="hero-section">
-        <h1>Skip Physical Waiting Lines with QueueLess</h1>
+        <p className="hero-eyebrow">QUEUELESS · DIGITAL SERVICE QUEUES</p>
+        <h1>Your place in line, without standing in it.</h1>
         <p>
-          Generate digital service tokens from anywhere, watch the live serving token, and view
-          dynamic waiting-time estimates updated from real counter service durations.
+          Choose a service, take a digital token, and follow the queue from your phone.
+          Staff can call the next visitor and keep the line moving.
         </p>
         <div className="btn-row">
           {isAuthenticated ? (
-            <Link to={getHomePathForRole(user.role)} className="btn btn-lg" style={{ background: '#fff', color: '#0f4c81' }}>
-              Go to My Dashboard
+            <Link to={getHomePathForRole(user.role)} className="btn btn-lg hero-primary-action">
+              Open my dashboard
             </Link>
           ) : (
             <>
-              <Link to="/register" className="btn btn-lg" style={{ background: '#fff', color: '#0f4c81' }}>
-                Register as Visitor
-              </Link>
-              <Link to="/login" className="btn btn-lg btn-outline" style={{ borderColor: 'rgba(255,255,255,0.65)', color: '#fff' }}>
-                Sign In
-              </Link>
+              <Link to="/register" className="btn btn-lg hero-primary-action">Get a queue token</Link>
+              <Link to="/login" className="btn btn-lg btn-outline hero-secondary-action">Staff sign in</Link>
             </>
           )}
         </div>
       </section>
 
-      <div className="grid-3 mb-3">
-        <div className="card">
-          <h3 className="card-title">1. Pick a Department</h3>
-          <p className="muted small mt-1">
-            View active service counters, current waiting counts, and estimated service duration before requesting a token.
-          </p>
-        </div>
-        <div className="card">
-          <h3 className="card-title">2. Track Live Progress</h3>
-          <p className="muted small mt-1">
-            Auto-refreshing queue status displays the currently serving token, people ahead, and dynamic wait estimates.
-          </p>
-        </div>
-        <div className="card">
-          <h3 className="card-title">3. Transparent Staff Controls</h3>
-          <p className="muted small mt-1">
-            Authorised staff call the next token and record completions, continuously refining wait-time predictions.
-          </p>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="card-header">
-          <h2 className="card-title">Active Service Departments Today</h2>
-          <span className="small muted">{departments.length} available</span>
+      <section className="department-section">
+        <div className="section-heading">
+          <div>
+            <p className="section-eyebrow">SERVICES</p>
+            <h2>Choose where you need help</h2>
+          </div>
+          <span className="small muted">{departments.length} services available</span>
         </div>
 
         {loading ? (
-          <p className="muted">Loading departments...</p>
+          <div className="card"><p className="muted">Loading available services…</p></div>
         ) : departments.length === 0 ? (
-          <p className="muted">No active departments found yet. An administrator can create departments or run the seed script.</p>
+          <div className="card"><p className="muted">No services are available right now. Please check back later.</p></div>
         ) : (
           <div className="grid-3">
             {departments.map((dept) => (
-              <div key={dept._id} className="stat-card">
-                <div className="btn-row" style={{ justifyContent: 'space-between' }}>
-                  <strong>{dept.name}</strong>
+              <article key={dept._id} className="department-card">
+                <div className="department-card-top">
+                  <span className="department-icon" aria-hidden="true">{dept.code.slice(0, 1)}</span>
                   <span className="token-pill">{dept.code}</span>
                 </div>
-                <p className="small muted mt-1">{dept.description || 'Public service counter'}</p>
-                <div className="small mt-2">
-                  <div>
-                    Waiting: <strong>{dept.queueSummary?.waitingCount ?? 0}</strong> | Now Serving:{' '}
-                    <strong>{dept.queueSummary?.currentServingToken || '—'}</strong>
-                  </div>
-                  <div className="muted">
-                    Est. service time: ~{dept.queueSummary?.averageServiceMinutes ?? dept.defaultServiceMinutes} min/token
-                  </div>
+                <h3>{dept.name}</h3>
+                <p className="small muted department-description">
+                  {dept.description || 'Visit this service counter to get assistance.'}
+                </p>
+                <div className="department-availability">
+                  <span><strong>{dept.queueSummary?.waitingCount ?? 0}</strong> waiting</span>
+                  <span>Now serving <strong>{dept.queueSummary?.currentServingToken || '—'}</strong></span>
                 </div>
-              </div>
+                <p className="department-estimate">
+                  About {dept.queueSummary?.averageServiceMinutes ?? dept.defaultServiceMinutes} min per visitor
+                </p>
+              </article>
             ))}
           </div>
         )}
-      </div>
+      </section>
 
-      <p className="small muted mt-3">
-        Note: QueueLess is a queue-management prototype and does not perform medical triage or clinical prioritization.
-      </p>
+      <p className="home-note">Wait times are estimates. QueueLess is a service queue prototype and does not handle emergency triage.</p>
     </div>
   );
 }

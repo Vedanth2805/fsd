@@ -13,7 +13,7 @@ QueueLess is a full-stack web application built with **React (Vite)**, **Node.js
 │   ├── .env.example
 │   ├── package.json
 │   ├── scripts/
-│   │   └── seed.js                   # Idempotent demo dataset seeder
+│   │   └── seed.js                   # Resets and creates the demo dataset
 │   ├── tests/
 │   │   └── api.test.js               # End-to-end API, RBAC, concurrency & estimation tests
 │   └── src/
@@ -48,36 +48,41 @@ QueueLess is a full-stack web application built with **React (Vite)**, **Node.js
 
 ---
 
-## Setup & Running Locally
+## Quick classroom demo
 
-### 1. Install Dependencies
+### 1. Install dependencies (first setup only)
 
 ```bash
 npm run install:all
 ```
 
-### 2. Configure Environment Variables
+### 2. Choose MongoDB
 
-Copy `backend/.env.example` to `backend/.env` and update values as needed:
+Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI` to a local MongoDB or MongoDB Atlas database:
 
 ```bash
 cp backend/.env.example backend/.env
 ```
 
-- **With a standard MongoDB server (local `mongod` or MongoDB Atlas):**
-  Set `MONGO_URI` in `backend/.env` and keep `USE_IN_MEMORY_DB=false`.
-- **Without installing MongoDB locally (for quick local dev/demo):**
-  Run `npm run dev:backend:memory` (uses `mongodb-memory-server` internally). Note that in-memory data resets when the backend stops.
+Keep `USE_IN_MEMORY_DB=false` for the fastest repeat starts. The optional in-memory mode downloads a MongoDB binary on its first run and can take several minutes; its data resets when the backend stops.
 
-### 3. Seed Demo Data (when using a persistent MongoDB URI)
+### 3. Seed the demo data
 
 ```bash
 npm run seed
 ```
 
-This creates sample departments (`GEN`, `BIL`, `LAB`, `STU`, `CER`), demo users for all three roles (`ADMIN`, `STAFF`, `VISITOR`), and sample tokens with recorded service durations. (In `NODE_ENV=production`, `SEED_ADMIN_PASSWORD` and `SEED_DEMO_PASSWORD` must be explicitly provided via environment variables.)
+This resets the selected QueueLess database and creates sample departments, demo users for all three roles, and a ready-to-process queue. **Use a dedicated demo database:** seeding deletes existing users, departments, tokens, and queue counters in that database. In General Consultation, two tokens are waiting and three completed tokens give an 8-minute average service duration. A new visitor token starts third in line (about 16 minutes estimated); as staff call the two people ahead, its position and estimate decrease without any real waiting.
 
-### 4. Start Backend and Frontend
+Demo logins (also available as prefill buttons on the login page):
+
+| Role | Email | Password |
+|---|---|---|
+| Visitor | `visitor@queueless.local` | `Demo@123` |
+| Staff | `staff.gen@queueless.local` | `Demo@123` |
+| Admin | `admin@queueless.local` | `Admin@123` |
+
+### 4. Start the two servers
 
 In two terminals:
 
@@ -91,7 +96,17 @@ npm run dev:backend
 npm run dev:frontend
 ```
 
-### 5. Run Automated API Tests
+### 5. Present the main flow
+
+1. Open `http://localhost:5173` and introduce the service counters and current queue snapshot.
+2. Sign in as the visitor, create a General Consultation token, and point out the token number, queue position, and estimate (about 16 minutes).
+3. Sign out and sign in as staff. Open General Consultation and click **Call Next**. Return to the visitor tracker; after its five-second refresh, point out the estimate has dropped to about 8 minutes.
+4. As staff, mark the called token served, call and serve the next token, then call the visitor's token. Show the visitor tracker updating to **Serving**. No real-time waiting is involved.
+5. If asked about administration, sign in as admin and show department, staff, and token management.
+
+The estimate (such as 8 minutes) is calculated data, not a delay. You can call and serve tokens straight away. If the site sits on a loading screen, check that the backend reports MongoDB connected before reloading the page.
+
+### 6. Run automated API tests (optional)
 
 ```bash
 npm test

@@ -12,6 +12,12 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const fillDemoAccount = (demoEmail) => {
+    setEmail(demoEmail);
+    setPassword(demoEmail.startsWith('admin@') ? 'Admin@123' : 'Demo@123');
+    setError('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -30,6 +36,16 @@ export default function LoginPage() {
     <div className="card auth-card">
       <h1 className="page-title">Sign In to QueueLess</h1>
       <p className="page-subtitle mb-3">Access your Visitor, Staff, or Administrator portal.</p>
+
+      <div className="demo-login card mb-3">
+        <strong>Classroom demo accounts</strong>
+        <p className="small muted mt-1">Click a role to fill its seeded login. Password: <code>Demo@123</code> (admin: <code>Admin@123</code>).</p>
+        <div className="btn-row mt-2">
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => fillDemoAccount('visitor@queueless.local')}>Visitor</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => fillDemoAccount('staff.gen@queueless.local')}>Staff</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => fillDemoAccount('admin@queueless.local')}>Admin</button>
+        </div>
+      </div>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
 
